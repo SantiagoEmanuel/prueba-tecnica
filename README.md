@@ -2,7 +2,8 @@
 
 **Stack:** Next.js · NestJS · Drizzle ORM · Turso (SQLite)  
 **Nivel:** Junior  
-**Tiempo estimado total:** 8–12 horas  
+**Tiempo estimado total:** 10–13 horas  
+**Plazo máximo:** 7 días desde que empezás  
 **Modalidad:** Take-home, entrega por Pull Request
 
 ---
@@ -10,7 +11,7 @@
 ## Contexto
 
 Vas a construir **Fintrak**, una app de seguimiento de gastos personales.
-El producto tiene tres partes independientes que se pueden resolver por separado o como un sistema completo. Cada parte tiene sus propios criterios de evaluación.
+El producto tiene cuatro partes independientes que se pueden resolver por separado o como un sistema completo. Cada parte tiene sus propios criterios de evaluación.
 
 ```
 ┌─────────────────────────────────────────┐
@@ -26,7 +27,7 @@ El producto tiene tres partes independientes que se pueden resolver por separado
 
 ---
 
-## Las tres pruebas
+## Las cuatro pruebas
 
 | Parte | Carpeta | Tiempo est. | Tecnología |
 |-------|---------|-------------|------------|
@@ -36,6 +37,24 @@ El producto tiene tres partes independientes que se pueden resolver por separado
 | [3 — Base de datos](./database/README.md) | `database/` | 2–3 h | Drizzle ORM, Turso, SQLite |
 
 Podés resolver las cuatro, o elegir las que correspondan a lo que querés mostrar.
+
+---
+
+## Plazo
+
+**Tenés 7 días de calendario desde que empezás.** El trabajo efectivo es de ~10–13 horas, así que no hace falta que lo hagas todo de una. La idea del plazo es que lo distribuyas, no que lo sufras.
+
+Plan sugerido (ajustalo a tu ritmo):
+
+| Día | Parte | Foco |
+|-----|-------|------|
+| 1 | 0 — Fundamentos | Responder por escrito, sin apuro |
+| 2–3 | 1 — Frontend | Montar el proyecto + las 3 pantallas |
+| 4–5 | 2 — Backend | API + DTOs + validaciones |
+| 6 | 3 — Base de datos | Schema + queries + seed |
+| 7 | Cierre | Revisar, escribir el PR, responder las preguntas guía |
+
+> No se evalúa la velocidad. Se evalúa lo que entregás. Si una parte te lleva más, contalo en el PR: la consciencia del tiempo también es una señal.
 
 ---
 
