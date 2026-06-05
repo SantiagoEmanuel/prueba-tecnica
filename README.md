@@ -30,11 +30,12 @@ El producto tiene tres partes independientes que se pueden resolver por separado
 
 | Parte | Carpeta | Tiempo est. | Tecnología |
 |-------|---------|-------------|------------|
+| [0 — Fundamentos](./fundamentos/README.md) | `fundamentos/` | 90 min | JS, TS, React, HTTP, DB — escrito |
 | [1 — Frontend](./frontend/README.md) | `frontend/` | 3–4 h | Next.js 14, React, TailwindCSS |
 | [2 — Backend](./backend/README.md) | `backend/` | 3–4 h | NestJS, TypeScript |
 | [3 — Base de datos](./database/README.md) | `database/` | 2–3 h | Drizzle ORM, Turso, SQLite |
 
-Podés resolver las tres, o elegir las que correspondan a lo que querés mostrar.
+Podés resolver las cuatro, o elegir las que correspondan a lo que querés mostrar.
 
 ---
 
