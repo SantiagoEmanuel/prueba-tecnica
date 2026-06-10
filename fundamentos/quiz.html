@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fundamentos de Programación — Quiz</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242736;
+      --border: #2e3248;
+      --accent: #6c63ff;
+      --accent-dim: #3d3880;
+      --correct: #22c55e;
+      --wrong: #ef4444;
+      --text: #e2e8f0;
+      --muted: #8892b0;
+      --code-bg: #0d1117;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    header {
+      max-width: 800px;
+      margin: 0 auto 2.5rem;
+      text-align: center;
+    }
+
+    header h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.5px; }
+    header p  { color: var(--muted); margin-top: .5rem; font-size: .95rem; }
+
+    .progress-bar-wrap {
+      max-width: 800px;
+      margin: 0 auto 2rem;
+      background: var(--surface2);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    .progress-label {
+      max-width: 800px;
+      margin: -.8rem auto .8rem;
+      text-align: right;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .section-title {
+      max-width: 800px;
+      margin: 2.5rem auto .8rem;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .4rem;
+    }
+
+    .card {
+      max-width: 800px;
+      margin: 0 auto 1.2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      transition: border-color .2s;
+    }
+
+    .card.answered { border-color: var(--border); }
+
+    .question-label {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: .5rem;
+      text-transform: uppercase;
+    }
+
+    .question-text {
+      font-size: .97rem;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .9rem 1.1rem;
+      font-size: .82rem;
+      overflow-x: auto;
+      margin: .6rem 0 1rem;
+      line-height: 1.55;
+    }
+
+    code { font-family: 'Fira Code', 'Cascadia Code', monospace; }
+
+    .options { display: flex; flex-direction: column; gap: .55rem; }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: .75rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      font-size: .9rem;
+      line-height: 1.5;
+      background: var(--surface2);
+    }
+
+    .option:hover:not(.disabled) { border-color: var(--accent); background: var(--accent-dim); }
+
+    .option .letter {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1.5px solid var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: .72rem;
+      font-weight: 700;
+      margin-top: 1px;
+      transition: background .15s, border-color .15s;
+    }
+
+    .option.correct { border-color: var(--correct); background: rgba(34,197,94,.1); }
+    .option.correct .letter { background: var(--correct); border-color: var(--correct); color: #000; }
+
+    .option.wrong { border-color: var(--wrong); background: rgba(239,68,68,.1); }
+    .option.wrong .letter { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+
+    .option.disabled { cursor: default; }
+
+    .explanation {
+      display: none;
+      margin-top: .9rem;
+      padding: .75rem 1rem;
+      background: rgba(108,99,255,.1);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      font-size: .87rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .explanation.show { display: block; }
+
+    .score-board {
+      max-width: 800px;
+      margin: 3rem auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      display: none;
+    }
+    .score-board.show { display: block; }
+    .score-board h2 { font-size: 1.4rem; margin-bottom: .5rem; }
+    .score-number { font-size: 3.5rem; font-weight: 800; color: var(--accent); line-height: 1; margin: 1rem 0 .3rem; }
+    .score-board p { color: var(--muted); font-size: .9rem; }
+
+    .reset-btn {
+      margin-top: 1.5rem;
+      padding: .7rem 2rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .reset-btn:hover { opacity: .85; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Fundamentos de Programación</h1>
+  <p>Seleccioná la opción correcta en cada pregunta. La respuesta se revela automáticamente.</p>
+</header>
+
+<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+<div class="progress-label" id="progressLabel">0 / 26 respondidas</div>
+
+<div id="quiz"></div>
+
+<div class="score-board" id="scoreBoard">
+  <h2>¡Quiz completado!</h2>
+  <div class="score-number" id="scoreNumber">—</div>
+  <p id="scoreText"></p>
+  <button class="reset-btn" onclick="resetQuiz()">Reintentar</button>
+</div>
+
+<script>
+const QUESTIONS = [
+  /* ── Sección A ── */
+  {
+    section: "A — JavaScript y TypeScript",
+    id: "A1",
+    text: "¿Cuál es la diferencia principal entre <code>var</code>, <code>let</code> y <code>const</code>?",
+    options: [
+      "var tiene scope de bloque; let y const tienen scope de función",
+      "let tiene scope de función; var y const tienen scope de bloque",
+      "var tiene scope de función y es hoisted; let y const tienen scope de bloque y no se pueden usar antes de su declaración",
+      "No hay diferencia práctica; son tres formas equivalentes de declarar variables"
+    ],
+    correct: 2,
+    explanation: "<code>var</code> es hoisted y tiene scope de función (o global). <code>let</code> y <code>const</code> tienen scope de bloque. La diferencia entre let y const es que const no se puede reasignar. Hoy en día se prefiere const por defecto y let cuando hay reasignación; var casi no se usa."
+  },
+  {
+    section: null,
+    id: "A2",
+    text: "¿Por qué JavaScript puede ejecutar código asíncrono si es single-threaded?",
+    options: [
+      "Porque tiene múltiples hilos ocultos que el desarrollador no ve",
+      "Porque el motor V8 compila el código a múltiples procesos en paralelo",
+      "Porque el event loop delega operaciones de I/O al entorno (navegador/Node) y reanuda el código JS cuando terminan, sin bloquear el hilo principal",
+      "Porque async/await convierte el código en multi-threaded automáticamente"
+    ],
+    correct: 2,
+    explanation: "JS tiene un único hilo de ejecución, pero el entorno (browser o Node) provee APIs para I/O, timers, etc. El event loop monitorea la call stack y la cola de callbacks: cuando el stack está vacío, toma el próximo callback y lo ejecuta."
+  },
+  {
+    section: null,
+    id: "A3",
+    text: "¿Cuál de estas afirmaciones sobre Promesas y async/await es correcta?",
+    options: [
+      "async/await es más performante porque no usa el event loop",
+      "async/await es syntactic sugar sobre Promesas; ambas formas son intercambiables aunque async/await suele ser más legible",
+      ".then()/.catch() es la única forma de manejar errores en operaciones asíncronas",
+      "Una función async devuelve el valor directo, no una Promesa"
+    ],
+    correct: 1,
+    explanation: "<code>async/await</code> es azúcar sintáctica sobre Promesas. Una función <code>async</code> siempre retorna una Promesa. Son intercambiables aunque <code>async/await</code> es más legible para flujos secuenciales. Los errores con await se capturan con <code>try/catch</code>."
+  },
+  {
+    section: null,
+    id: "A4",
+    text: `Dado este código:\n<pre><code>const obj = { a: 1 };\nconst copia = obj;\ncopia.a = 99;\nconsole.log(obj.a);</code></pre>¿Qué imprime y por qué?`,
+    options: [
+      "Imprime 1, porque copia es una copia independiente del objeto",
+      "Imprime 99, porque tanto obj como copia apuntan al mismo objeto en memoria; asignar copia = obj solo copia la referencia",
+      "Imprime undefined, porque obj no se puede mutar",
+      "Lanza un TypeError porque const no permite mutar propiedades"
+    ],
+    correct: 1,
+    explanation: "Los objetos se asignan por referencia. <code>copia = obj</code> copia la referencia, no el objeto. Para una copia real usar <code>{ ...obj }</code>, <code>Object.assign({}, obj)</code> (copia superficial) o <code>structuredClone(obj)</code> (copia profunda)."
+  },
+  {
+    section: null,
+    id: "A5",
+    text: "¿En qué se diferencia <code>Array.prototype.map</code> de <code>forEach</code>?",
+    options: [
+      "map modifica el array original; forEach devuelve un array nuevo",
+      "forEach es más rápido porque no crea un array nuevo",
+      "map retorna un nuevo array con los resultados; forEach ejecuta una función por elemento pero retorna undefined",
+      "No hay diferencia, map y forEach son alias"
+    ],
+    correct: 2,
+    explanation: "<code>map</code> transforma cada elemento y retorna un array nuevo del mismo largo. <code>forEach</code> solo itera para efectos secundarios y retorna <code>undefined</code>. Usá map cuando necesitás transformar datos; forEach cuando solo querés ejecutar algo por cada elemento."
+  },
+  {
+    section: null,
+    id: "A6",
+    text: "En TypeScript, ¿cuál es la diferencia principal entre <code>type</code> e <code>interface</code>?",
+    options: [
+      "interface solo puede describir objetos; type puede describir cualquier forma incluyendo uniones, intersecciones y tipos primitivos",
+      "type es más rápido en compilación que interface",
+      "interface soporta genéricos; type no",
+      "Son completamente equivalentes y la elección es solo de estilo"
+    ],
+    correct: 0,
+    explanation: "<code>interface</code> es ideal para describir la forma de objetos y clases, y es extensible con <code>extends</code>. <code>type</code> puede representar uniones (<code>string | number</code>), intersecciones, tuplas y tipos mapeados. En la práctica, para objetos ambos sirven; para todo lo demás, <code>type</code>."
+  },
+  {
+    section: null,
+    id: "A7",
+    text: "¿Por qué <code>unknown</code> es más seguro que <code>any</code> en TypeScript?",
+    options: [
+      "unknown es igual a any pero con mejor nombre",
+      "unknown permite llamar métodos directamente sin cast, any no",
+      "Con unknown TypeScript obliga a verificar el tipo antes de operar sobre el valor; con any se desactiva el chequeo de tipos completamente",
+      "unknown solo puede asignarse a variables de tipo string o number"
+    ],
+    correct: 2,
+    explanation: "<code>any</code> desactiva el type-checking: podés hacer cualquier cosa sin error. <code>unknown</code> es el tipo opuesto: no podés operar sobre él sin primero narrowing (typeof, instanceof, guard). Esto fuerza al desarrollador a manejar el tipo explícitamente."
+  },
+
+  /* ── Sección B ── */
+  {
+    section: "B — React y Next.js",
+    id: "B1",
+    text: "¿Qué es un componente controlado en React?",
+    options: [
+      "Un componente que controla a sus componentes hijos directamente con refs",
+      "Un componente cuyo estado de los inputs es manejado por el estado de React (<code>useState</code>), no por el DOM",
+      "Un componente que usa <code>useEffect</code> para controlar el ciclo de vida",
+      "Un componente que no tiene props y maneja todo internamente"
+    ],
+    correct: 1,
+    explanation: "En un componente controlado, el valor del input viene del estado de React y se actualiza mediante un handler (<code>onChange</code>). El DOM no «recuerda» el valor; React es la fuente de verdad. Lo opuesto es un componente no controlado, donde el valor vive en el DOM y se accede con una ref."
+  },
+  {
+    section: null,
+    id: "B2",
+    text: "¿Qué pasa si le pasás un array vacío <code>[]</code> como dependencias a <code>useEffect</code>?",
+    options: [
+      "El efecto se ejecuta en cada render",
+      "El efecto se ejecuta solo una vez, después del primer render (equivale a componentDidMount)",
+      "El efecto nunca se ejecuta",
+      "Lanza un warning pero no cambia el comportamiento"
+    ],
+    correct: 1,
+    explanation: "<code>[]</code> significa que no hay dependencias que observar, así que el efecto corre una sola vez tras el montaje. Si no pasás el array, el efecto corre después de cada render. Si ponés variables, corre cuando alguna cambia."
+  },
+  {
+    section: null,
+    id: "B3",
+    text: "¿Qué problema resuelve <code>useReducer</code> que <code>useState</code> no resuelve bien?",
+    options: [
+      "useReducer es más rápido que useState para cualquier tipo de estado",
+      "useReducer permite estado global sin context; useState no",
+      "Cuando el estado tiene múltiples sub-valores relacionados o las transiciones de estado son complejas, useReducer centraliza la lógica y la hace más predecible",
+      "useState no puede manejar arrays; useReducer sí"
+    ],
+    correct: 2,
+    explanation: "<code>useReducer</code> brilla cuando hay múltiples acciones que modifican el estado de formas distintas o cuando el próximo estado depende del anterior de forma compleja. Centraliza la lógica en un reducer puro y facilita el testing. Para estado simple, <code>useState</code> es suficiente."
+  },
+  {
+    section: null,
+    id: "B4",
+    text: "En Next.js App Router, ¿cuál es la diferencia entre un Server Component y un Client Component?",
+    options: [
+      "Los Server Components se renderizan en el servidor y no pueden usar hooks ni eventos del browser; los Client Components corren en el cliente y sí pueden",
+      "Los Server Components son más lentos porque hacen un round-trip al servidor en cada interacción",
+      "Los Client Components se renderizan solo en el servidor para SEO; los Server Components en el cliente",
+      "No hay diferencia real; es solo una convención de nombres"
+    ],
+    correct: 0,
+    explanation: "Los Server Components se renderizan en el servidor: pueden acceder a bases de datos, secrets, etc., pero no pueden usar <code>useState</code>, <code>useEffect</code> ni event handlers. Los Client Components (<code>'use client'</code>) corren en el browser y sí pueden. La regla general: máximo servidor, client solo cuando necesitás interactividad."
+  },
+  {
+    section: null,
+    id: "B5",
+    text: "¿Qué causa un re-render en React?",
+    options: [
+      "Solo un cambio en las props del componente",
+      "Un cambio de estado (useState/useReducer), un cambio de props, o un re-render del componente padre",
+      "Solo llamar explícitamente a forceUpdate()",
+      "Un re-render siempre implica un cambio en el DOM real"
+    ],
+    correct: 1,
+    explanation: "Un componente re-renderiza cuando: su estado cambia, sus props cambian, o su componente padre re-renderiza. React reconcilia el Virtual DOM y solo actualiza el DOM real donde hay diferencias. Un re-render no siempre es un problema; React es eficiente. Solo optimizás con memo/useMemo/useCallback cuando medís un problema real."
+  },
+  {
+    section: null,
+    id: "B6",
+    text: `¿Qué advertencia produce React en este componente y por qué?
+<pre><code>function Lista() {
+  const items = ["a", "b", "c"];
+  return (
+    &lt;ul&gt;
+      {items.map((item) =&gt; (
+        &lt;li&gt;{item}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>`,
+    options: [
+      "Que el componente no tiene displayName",
+      "Que los elementos del map no tienen la prop <code>key</code>; React la necesita para identificar qué elementos cambiaron al reconciliar listas",
+      "Que items debería ser un estado con useState",
+      "Que se está usando JSX sin importar React"
+    ],
+    correct: 1,
+    explanation: "React advierte que falta la prop <code>key</code> en cada <code>&lt;li&gt;</code>. La key es el identificador único que React usa para rastrear elementos en una lista al re-renderizar. En un caso real con datos de DB se usaría el ID único del registro: <code>key={expense.id}</code>."
+  },
+
+  /* ── Sección C ── */
+  {
+    section: "C — HTTP y APIs",
+    id: "C1",
+    text: "¿Cuál es la diferencia entre <code>PUT</code> y <code>PATCH</code>?",
+    options: [
+      "PUT y PATCH son idénticos; la diferencia es solo semántica",
+      "PUT reemplaza el recurso completo; PATCH aplica una modificación parcial",
+      "PATCH reemplaza el recurso completo; PUT aplica una modificación parcial",
+      "PUT es para crear; PATCH es para eliminar"
+    ],
+    correct: 1,
+    explanation: "<code>PUT</code> es idempotente y reemplaza el recurso entero (si omitís un campo, se pierde). <code>PATCH</code> aplica cambios parciales al recurso. <code>GET</code> lee sin efectos secundarios; <code>POST</code> crea un nuevo recurso."
+  },
+  {
+    section: null,
+    id: "C2",
+    text: "¿Cuáles de estas son características de una API REST?",
+    options: [
+      "Usa exclusivamente JSON y requiere autenticación con JWT",
+      "Es stateless, tiene una interfaz uniforme basada en recursos, y utiliza los métodos HTTP semánticamente (GET, POST, PUT, DELETE…)",
+      "Requiere WebSockets para comunicación en tiempo real",
+      "Solo puede ser consumida desde un navegador web"
+    ],
+    correct: 1,
+    explanation: "REST se basa en: (1) stateless — cada request tiene toda la info necesaria; (2) interfaz uniforme — recursos identificados por URLs; (3) uso semántico de métodos HTTP; (4) representaciones (JSON, XML…); (5) sistema de capas; (6) opcionalmente, código bajo demanda."
+  },
+  {
+    section: null,
+    id: "C3",
+    text: "¿Qué significa el status code <code>403</code>?",
+    options: [
+      "El servidor no encontró el recurso solicitado",
+      "El request fue incorrecto (datos inválidos del cliente)",
+      "El cliente está autenticado pero no tiene permiso para acceder al recurso",
+      "El cliente no está autenticado; debe incluir credenciales"
+    ],
+    correct: 2,
+    explanation: "<code>200</code> OK, <code>201</code> Created, <code>400</code> Bad Request (input inválido), <code>401</code> Unauthorized (no autenticado), <code>403</code> Forbidden (autenticado pero sin permiso), <code>404</code> Not Found, <code>500</code> Internal Server Error."
+  },
+  {
+    section: null,
+    id: "C4",
+    text: "¿Qué es CORS y por qué existe?",
+    options: [
+      "Es un protocolo de cifrado para comunicaciones entre microservicios",
+      "Es una política del navegador que bloquea requests a dominios distintos al origen de la página, como medida de seguridad. El servidor debe indicar explícitamente qué orígenes permite",
+      "Es un estándar para comprimir respuestas HTTP",
+      "Es un mecanismo para cachear respuestas en el cliente"
+    ],
+    correct: 1,
+    explanation: "CORS (Cross-Origin Resource Sharing) es una política de seguridad del browser (Same-Origin Policy). El servidor envía headers como <code>Access-Control-Allow-Origin</code> para indicar qué orígenes pueden hacer requests. Si no está configurado, el browser bloquea la respuesta aunque el servidor la haya enviado."
+  },
+  {
+    section: null,
+    id: "C5",
+    text: "Al consumir una API que tarda 3 segundos, ¿qué consideraciones de UX/código son más importantes?",
+    options: [
+      "No hay que hacer nada; 3 segundos es aceptable para cualquier UI",
+      "Mostrar un loading state, deshabilitar el botón mientras carga para evitar doble-submit, manejar errores con feedback claro al usuario, y opcionalmente permitir cancelar el request",
+      "Usar setTimeout de 3 segundos antes de mostrar el resultado",
+      "Hacer polling cada segundo hasta que la API responda"
+    ],
+    correct: 1,
+    explanation: "Las consideraciones clave: loading state visible, deshabilitar el botón (evitar múltiples requests), manejo de errores con mensaje útil, opcionalmente AbortController para cancelar, y timeout. En algunos casos, optimistic UI mejora la percepción de velocidad."
+  },
+
+  /* ── Sección D ── */
+  {
+    section: "D — Bases de datos",
+    id: "D1",
+    text: "¿Cuándo elegirías una base de datos NoSQL sobre SQL?",
+    options: [
+      "Siempre que la performance sea crítica, ya que NoSQL es siempre más rápida",
+      "Cuando el esquema es flexible o cambia frecuentemente, los datos son documentos anidados, o necesitás escalar horizontalmente con facilidad",
+      "SQL es obsoleto; NoSQL es la elección correcta para cualquier proyecto nuevo",
+      "NoSQL no soporta transacciones, por eso se usa cuando no se necesitan"
+    ],
+    correct: 1,
+    explanation: "SQL es ideal para datos relacionales, transacciones ACID, y esquemas estables. NoSQL brilla cuando el esquema es variable, los datos son documentos o pares clave-valor, o la escala horizontal es clave. La elección depende del dominio, no de una regla absoluta."
+  },
+  {
+    section: null,
+    id: "D2",
+    text: "¿Qué es una clave foránea (foreign key)?",
+    options: [
+      "Una columna con un índice único que identifica cada fila de forma irrepetible",
+      "Una columna en una tabla que referencia la clave primaria de otra tabla, estableciendo una relación entre ellas y garantizando integridad referencial",
+      "Una clave de cifrado usada para proteger datos sensibles en la base de datos",
+      "Una columna que solo puede tener valores null o un valor específico"
+    ],
+    correct: 1,
+    explanation: "Una FK establece la relación entre tablas y garantiza integridad referencial: no podés insertar un registro con un FK que no exista en la tabla referenciada. Ejemplo: <code>expenses.user_id</code> → <code>users.id</code>."
+  },
+  {
+    section: null,
+    id: "D3",
+    text: "¿Qué ventaja principal ofrece usar un ORM como Drizzle frente a SQL crudo?",
+    options: [
+      "Los ORMs siempre generan queries más eficientes que el SQL escrito a mano",
+      "Los ORMs eliminan la necesidad de conocer SQL por completo",
+      "Type-safety, autocompletado, migraciones gestionadas y menos surface de errores de concatenación de strings que podrían llevar a SQL injection",
+      "Los ORMs permiten usar bases de datos sin servidor"
+    ],
+    correct: 2,
+    explanation: "Drizzle y otros ORMs ofrecen: type-safety end-to-end (los queries devuelven tipos TypeScript inferidos), migraciones, autocompletado en el IDE, y evitan concatenar strings SQL (fuente de SQL injection). La desventaja es una capa de abstracción; para queries muy complejas a veces es mejor SQL crudo."
+  },
+  {
+    section: null,
+    id: "D4",
+    text: "Las queries sobre <code>expenses</code> que filtran por <code>user_id</code> y <code>date</code> son lentas. ¿Qué harías?",
+    options: [
+      "Migrar la tabla a una base de datos NoSQL",
+      "Aumentar la RAM del servidor de base de datos",
+      "Crear un índice compuesto sobre (user_id, date) para que el motor no haga full table scan",
+      "Cachear todos los resultados en memoria del servidor"
+    ],
+    correct: 2,
+    explanation: "Un índice compuesto <code>(user_id, date)</code> permite al motor de base de datos localizar filas sin escanear toda la tabla. La columna más selectiva (user_id) va primero. También es útil analizar el query plan (<code>EXPLAIN ANALYZE</code>) para confirmar que el índice se está usando."
+  },
+
+  /* ── Sección E ── */
+  {
+    section: "E — Criterio profesional",
+    id: "E1",
+    text: "A mitad de implementación te das cuenta de que tu solución no va a funcionar bien. ¿Qué es lo más adecuado?",
+    options: [
+      "Continuar igual para cumplir con el deadline y arreglarlo después",
+      "Abandonar la tarea sin avisar y empezar algo diferente",
+      "Comunicar el bloqueante lo antes posible, explicar qué descubriste, proponer alternativas y acordar el camino a seguir con el equipo",
+      "Buscar una solución en stack overflow sin preguntar al equipo"
+    ],
+    correct: 2,
+    explanation: "Comunicar temprano un bloqueante permite al equipo tomar decisiones con información real. Lo peor es seguir callado y entregar algo que no funciona o que genera deuda técnica enorme. La habilidad de escalar problemas a tiempo es tan valiosa como la técnica."
+  },
+  {
+    section: null,
+    id: "E2",
+    text: "¿Qué es lo primero que mirás cuando revisás código de otra persona?",
+    options: [
+      "Si los nombres de variables y funciones son descriptivos y si la lógica es clara sin necesidad de comentarios",
+      "Si tiene muchos comentarios explicando cada línea",
+      "Si usa los últimos patrones y frameworks de moda",
+      "Si el código tiene el menor número de líneas posible"
+    ],
+    correct: 0,
+    explanation: "Código limpio es código que comunica su intención. Nombres descriptivos, funciones con una responsabilidad clara, sin magia innecesaria. Los comentarios deberían explicar el «por qué», no el «qué». La brevedad extrema a veces sacrifica legibilidad."
+  },
+  {
+    section: null,
+    id: "E3",
+    text: "Si solo tenés tiempo para 2 o 3 tests, ¿qué testeás primero?",
+    options: [
+      "Los componentes más pequeños y simples para sumar cobertura rápido",
+      "Solo los estilos CSS para asegurarte de que el diseño no cambia",
+      "El happy path del flujo principal del negocio y los casos límite que, si fallan, causarían más daño (ej: cálculos de dinero, autenticación)",
+      "El código que escribiste más recientemente porque es el más propenso a errores"
+    ],
+    correct: 2,
+    explanation: "Los tests más valiosos protegen el flujo principal del negocio (happy path) y los escenarios de falla de alto impacto. Si el sistema maneja dinero, permisos o datos críticos, esos son los primeros candidatos. La cobertura por cobertura no agrega valor real."
+  },
+  {
+    section: null,
+    id: "E4",
+    text: "¿Cuál describe mejor un buen proceso de debugging?",
+    options: [
+      "Cambiar cosas al azar hasta que funcione",
+      "Reproducir el error de forma consistente, aislar el componente que falla, formular una hipótesis, verificarla con logs/debugger, y si no, reducir el problema al mínimo reproducible",
+      "Buscar directamente en stack overflow la solución sin intentar entender el error",
+      "Reiniciar el servidor y esperar que se resuelva solo"
+    ],
+    correct: 1,
+    explanation: "Debugging efectivo: (1) reproducir el error, (2) aislar dónde ocurre, (3) formular hipótesis, (4) verificar con evidencia (console.log, debugger, tests). Si el bug es complejo, crear un caso mínimo reproducible. La intuición guía, pero la evidencia confirma."
+  }
+];
+
+let answered = 0;
+const total = QUESTIONS.length;
+
+function buildQuiz() {
+  const container = document.getElementById('quiz');
+  container.innerHTML = '';
+
+  let lastSection = null;
+
+  QUESTIONS.forEach((q, idx) => {
+    if (q.section && q.section !== lastSection) {
+      const sec = document.createElement('div');
+      sec.className = 'section-title';
+      sec.textContent = 'Sección ' + q.section;
+      container.appendChild(sec);
+      lastSection = q.section;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card-' + idx;
+
+    const label = document.createElement('div');
+    label.className = 'question-label';
+    label.textContent = q.id;
+    card.appendChild(label);
+
+    const text = document.createElement('div');
+    text.className = 'question-text';
+    text.innerHTML = q.text;
+    card.appendChild(text);
+
+    const opts = document.createElement('div');
+    opts.className = 'options';
+
+    const letters = ['A', 'B', 'C', 'D'];
+    q.options.forEach((opt, oi) => {
+      const btn = document.createElement('div');
+      btn.className = 'option';
+      btn.dataset.idx = idx;
+      btn.dataset.opt = oi;
+      btn.innerHTML = `<span class="letter">${letters[oi]}</span><span>${opt}</span>`;
+      btn.addEventListener('click', () => selectOption(idx, oi));
+      opts.appendChild(btn);
+    });
+
+    card.appendChild(opts);
+
+    const explanation = document.createElement('div');
+    explanation.className = 'explanation';
+    explanation.id = 'exp-' + idx;
+    explanation.innerHTML = '<strong>Explicación:</strong> ' + q.explanation;
+    card.appendChild(explanation);
+
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qIdx, optIdx) {
+  const card = document.getElementById('card-' + qIdx);
+  if (card.classList.contains('answered')) return;
+
+  card.classList.add('answered');
+  const options = card.querySelectorAll('.option');
+  options.forEach(o => o.classList.add('disabled'));
+
+  const correct = QUESTIONS[qIdx].correct;
+  options[correct].classList.add('correct');
+  if (optIdx !== correct) {
+    options[optIdx].classList.add('wrong');
+  }
+
+  document.getElementById('exp-' + qIdx).classList.add('show');
+
+  answered++;
+  updateProgress();
+
+  if (answered === total) {
+    showScore();
+  }
+}
+
+function updateProgress() {
+  const pct = (answered / total) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = answered + ' / ' + total + ' respondidas';
+}
+
+function showScore() {
+  let correct = 0;
+  document.querySelectorAll('.option.correct.disabled:not(.wrong)').forEach(() => {});
+
+  // count correct answers
+  QUESTIONS.forEach((q, idx) => {
+    const card = document.getElementById('card-' + idx);
+    const opts = card.querySelectorAll('.option');
+    if (opts[q.correct].classList.contains('correct') && !opts[q.correct].classList.contains('wrong')) {
+      // check if the user chose the correct one (no wrong class anywhere means they got it right)
+      const anyWrong = card.querySelector('.option.wrong');
+      if (!anyWrong) correct++;
+    }
+  });
+
+  const board = document.getElementById('scoreBoard');
+  board.classList.add('show');
+  document.getElementById('scoreNumber').textContent = correct + ' / ' + total;
+  const pct = Math.round((correct / total) * 100);
+  let msg = '';
+  if (pct >= 85) msg = '¡Excelente dominio de los fundamentos!';
+  else if (pct >= 60) msg = 'Buen nivel, hay algunos conceptos para repasar.';
+  else msg = 'Te recomendamos repasar los temas marcados en rojo.';
+  document.getElementById('scoreText').textContent = pct + '% de respuestas correctas. ' + msg;
+  board.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetQuiz() {
+  answered = 0;
+  updateProgress();
+  document.getElementById('scoreBoard').classList.remove('show');
+  buildQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
